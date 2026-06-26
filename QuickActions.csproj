@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net7.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>QuickActions</AssemblyName>
+    <RootNamespace>QuickActions</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <Version>1.1.0</Version>
+    <Product>快捷操作 (QuickActions)</Product>
+    <!-- WPF uses the manifest DPI settings; WinForms' WFAC010 nag doesn't apply. -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="app.ico" />
+    <!-- We use WinForms only for FolderBrowserDialog (fully qualified); drop the
+         implicit global using so WPF's System.Windows types stay unambiguous. -->
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,14 @@
+# Normalize line endings
+* text=auto
+
+# C#/XAML source as LF in repo
+*.cs   text
+*.xaml text
+*.csproj text
+*.sln  text eol=crlf
+*.md   text
+*.json text
+
+# Binary assets
+*.ico binary
+*.png binary

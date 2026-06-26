@@ -1,0 +1,21 @@
+# Build output
+bin/
+obj/
+publish/
+
+# Runtime / user config — lives next to the exe, not part of source
+config.json
+config.json.bad
+*.bad
+qa_diag.log
+
+# IDE / user files
+.vs/
+.idea/
+*.user
+*.suo
+*.userprefs
+
+# OS
+Thumbs.db
+desktop.ini
