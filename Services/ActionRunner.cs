@@ -21,6 +21,13 @@ public static class ActionRunner
                     return;
             }
 
+            // NewFile pops up an editor instead of launching a process.
+            if (fn.ActionType == ActionType.NewFile)
+            {
+                RunNewFile(fn, folder);
+                return;
+            }
+
             var workingDir = Placeholders.ResolveWorkingDir(fn.WorkingDir, folder);
 
             // MSYS2 is launched directly (mintty + bash) and needs environment
@@ -65,6 +72,15 @@ public static class ActionRunner
             MessageBox.Show($"执行“{fn.Label}”失败：\n{ex.Message}", "快捷操作",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    private static void RunNewFile(FunctionConfig fn, string folder)
+    {
+        folder = folder.Trim().Trim('"');
+        var name = Placeholders.Apply(fn.NewFileName, folder);
+        var content = Placeholders.Apply(fn.FileTemplate, folder);
+        var win = new NewFileWindow(fn.Label, folder, name, content, fn.UseLf);
+        win.ShowDialog();
     }
 
     private static ProcessWindowStyle MapWindow(WindowMode m) => m switch

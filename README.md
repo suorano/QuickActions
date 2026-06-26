@@ -25,10 +25,10 @@ The folder‑in‑a‑terminal case is just one scenario — any "open program X
 ## Features
 
 - **Nested cascading menu** (root → groups → actions), built entirely from a **GUI** — no manual registry editing.
-- **Action types**: run a command in a terminal · run any executable · open the folder in Explorer.
+- **Action types**: run a command in a terminal · run any executable · open the folder in Explorer · **create a new file** from an in‑app editor (filename + content + LF/CRLF — great for scripts, skips the new→rename→change‑extension dance).
 - **Terminals**: `Cmd`, `PowerShell`, `pwsh`, `Windows Terminal`, `Git Bash`, and **first‑class MSYS2 / MinGW** (e.g. `mingw64.exe`).
 - **Per‑action options**: enable/disable · note · confirm‑before‑run · window state (incl. *hidden/silent*) · environment variables · run‑as‑admin · custom icon · working directory.
-- **Placeholders**: `{folder}`, `{folderName}`, `{parent}`.
+- **Placeholders**: `{folder}`, `{folderName}`, `{parent}`, `{date}`, `{time}`.
 - **Editor niceties**: one‑click per‑field **help text**, path **browse** buttons, **test‑run**, **duplicate**, **import/export**, icons in the menu, disable‑without‑delete.
 - **Portable**: config is stored next to the exe; menu is registered per‑user (`HKCU`) — **no admin, no installer**.
 
@@ -129,7 +129,7 @@ Honest take — this isn't the first context‑menu editor:
 
 **亮点**
 - 任意层级级联菜单（分组 → 功能），界面配置。
-- 操作类型：终端执行命令 / 直接运行程序 / 资源管理器打开。
+- 操作类型：终端执行命令 / 直接运行程序 / 资源管理器打开 / **新建文件**(弹窗编辑文件名+内容,支持 LF 换行,适合脚本,省掉新建→改名→改后缀)。
 - 终端：Cmd、PowerShell、pwsh、Windows Terminal、Git Bash，以及**专门支持的 MSYS2 / MinGW**（如 `mingw64.exe`）。
 - 每个功能可设：启用/禁用、备注、执行前确认、窗口状态（含隐藏静默）、环境变量、管理员运行、图标、工作目录。
 - 占位符：`{folder}`、`{folderName}`、`{parent}`。

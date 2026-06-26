@@ -226,30 +226,49 @@
                                     <TextBlock Text='传给程序的参数，如 "{folder}"。可用占位符。' Style="{StaticResource HelpText}"/>
                                 </StackPanel>
 
-                                <!-- Common -->
-                                <TextBlock Text="工作目录（留空 = 右击的文件夹）" Style="{StaticResource FieldLabel}"/>
-                                <DockPanel>
-                                    <Button Content="浏览…" Style="{StaticResource Browse}" Click="OnBrowseWorkingDir"/>
-                                    <TextBox Text="{Binding WorkingDir, UpdateSourceTrigger=PropertyChanged}"/>
-                                </DockPanel>
-                                <TextBlock Text="命令/程序的运行目录。一般留空或填 {folder} 即可。" Style="{StaticResource HelpText}"/>
+                                <!-- NewFile -->
+                                <StackPanel Visibility="{Binding ActionType, Converter={StaticResource EnumVis}, ConverterParameter=NewFile}">
+                                    <TextBlock Text="默认文件名（含后缀，可留空）" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox Text="{Binding NewFileName, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBlock Text="弹窗里预填的文件名，如 build.sh、note-{date}.md。点菜单时仍可改。" Style="{StaticResource HelpText}"/>
 
-                                <TextBlock Text="窗口状态" Style="{StaticResource FieldLabel}"/>
-                                <ComboBox ItemsSource="{Binding Source={StaticResource WindowModes}}" SelectedItem="{Binding WindowMode}"/>
-                                <TextBlock Text="Normal 正常 / Minimized 最小化 / Maximized 最大化 / Hidden 隐藏（无窗口，适合静默执行）。" Style="{StaticResource HelpText}"/>
+                                    <TextBlock Text="内容模板（可留空）" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox Text="{Binding FileTemplate, UpdateSourceTrigger=PropertyChanged}"
+                                             AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap" MinHeight="100"
+                                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                             FontFamily="Consolas"/>
+                                    <TextBlock Text="弹窗里预填的内容，比如脚本的 #!/bin/bash。可用占位符。" Style="{StaticResource HelpText}"/>
 
-                                <TextBlock Text="环境变量（每行一个 KEY=VALUE）" Style="{StaticResource FieldLabel}"/>
-                                <TextBox Text="{Binding EnvVars, UpdateSourceTrigger=PropertyChanged}"
-                                         AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="40"
-                                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                                         FontFamily="Consolas"/>
-                                <TextBlock Text="给被启动的进程额外注入环境变量；值里也能用占位符。注意：设置了环境变量时无法同时“以管理员运行”。" Style="{StaticResource HelpText}"/>
+                                    <CheckBox Content="默认使用 LF 换行（脚本）" IsChecked="{Binding UseLf}" Margin="0,10,0,0"/>
+                                    <TextBlock Text="勾选则弹窗默认按 LF 保存（.sh 等脚本在 Linux/MSYS 下需要）。" Style="{StaticResource HelpText}"/>
+                                </StackPanel>
 
-                                <CheckBox Content="执行前确认" IsChecked="{Binding ConfirmBeforeRun}" Margin="0,12,0,0"/>
-                                <TextBlock Text="点菜单后先弹 是/否 确认框，避免误触（适合 make clean、git reset 等）。" Style="{StaticResource HelpText}"/>
+                                <!-- Common: process-only fields (hidden for NewFile) -->
+                                <StackPanel Visibility="{Binding ActionType, Converter={StaticResource EnumVis}, ConverterParameter='Terminal,Command,OpenFolder'}">
+                                    <TextBlock Text="工作目录（留空 = 右击的文件夹）" Style="{StaticResource FieldLabel}"/>
+                                    <DockPanel>
+                                        <Button Content="浏览…" Style="{StaticResource Browse}" Click="OnBrowseWorkingDir"/>
+                                        <TextBox Text="{Binding WorkingDir, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </DockPanel>
+                                    <TextBlock Text="命令/程序的运行目录。一般留空或填 {folder} 即可。" Style="{StaticResource HelpText}"/>
 
-                                <CheckBox Content="以管理员身份运行" IsChecked="{Binding RunAsAdmin}" Margin="0,8,0,0"/>
-                                <TextBlock Text="用提升权限启动（会弹 UAC）。与“环境变量”互斥。" Style="{StaticResource HelpText}"/>
+                                    <TextBlock Text="窗口状态" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox ItemsSource="{Binding Source={StaticResource WindowModes}}" SelectedItem="{Binding WindowMode}"/>
+                                    <TextBlock Text="Normal 正常 / Minimized 最小化 / Maximized 最大化 / Hidden 隐藏（无窗口，适合静默执行）。" Style="{StaticResource HelpText}"/>
+
+                                    <TextBlock Text="环境变量（每行一个 KEY=VALUE）" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox Text="{Binding EnvVars, UpdateSourceTrigger=PropertyChanged}"
+                                             AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="40"
+                                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                             FontFamily="Consolas"/>
+                                    <TextBlock Text="给被启动的进程额外注入环境变量；值里也能用占位符。注意：设置了环境变量时无法同时“以管理员运行”。" Style="{StaticResource HelpText}"/>
+
+                                    <CheckBox Content="执行前确认" IsChecked="{Binding ConfirmBeforeRun}" Margin="0,12,0,0"/>
+                                    <TextBlock Text="点菜单后先弹 是/否 确认框，避免误触（适合 make clean、git reset 等）。" Style="{StaticResource HelpText}"/>
+
+                                    <CheckBox Content="以管理员身份运行" IsChecked="{Binding RunAsAdmin}" Margin="0,8,0,0"/>
+                                    <TextBlock Text="用提升权限启动（会弹 UAC）。与“环境变量”互斥。" Style="{StaticResource HelpText}"/>
+                                </StackPanel>
 
                                 <TextBlock Text="功能图标（可选）" Style="{StaticResource FieldLabel}"/>
                                 <DockPanel>
@@ -263,9 +282,11 @@
                                     <StackPanel>
                                         <TextBlock Text="可用占位符" FontWeight="SemiBold" Margin="0,0,0,4"/>
                                         <TextBlock TextWrapping="Wrap" Foreground="#445">
-                                            <Run Text="{}{folder}"/> = 右击文件夹的完整路径 ·
+                                            <Run Text="{}{folder}"/> = 右击文件夹完整路径 ·
                                             <Run Text="{}{folderName}"/> = 文件夹名 ·
-                                            <Run Text="{}{parent}"/> = 上级目录
+                                            <Run Text="{}{parent}"/> = 上级目录 ·
+                                            <Run Text="{}{date}"/> = 日期 ·
+                                            <Run Text="{}{time}"/> = 时间
                                         </TextBlock>
                                     </StackPanel>
                                 </Border>

@@ -150,8 +150,26 @@ public static class ConfigStore
             ExePath = "code",
             Arguments = "\"{folder}\""
         });
+
+        var newFile = new GroupConfig { Label = "新建文件" };
+        newFile.Functions.Add(new FunctionConfig
+        {
+            Label = "新建文本文件…",
+            ActionType = ActionType.NewFile,
+            NewFileName = "新建文本.txt"
+        });
+        newFile.Functions.Add(new FunctionConfig
+        {
+            Label = "新建 Shell 脚本…",
+            ActionType = ActionType.NewFile,
+            NewFileName = "script.sh",
+            FileTemplate = "#!/bin/bash\nset -e\n\n",
+            UseLf = true
+        });
+
         cfg.Groups.Add(build);
         cfg.Groups.Add(tools);
+        cfg.Groups.Add(newFile);
         return cfg;
     }
 }

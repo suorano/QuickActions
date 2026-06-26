@@ -11,7 +11,9 @@ public enum ActionType
     /// <summary>Run an arbitrary executable with arguments.</summary>
     Command,
     /// <summary>Open the folder (or a path) in Explorer.</summary>
-    OpenFolder
+    OpenFolder,
+    /// <summary>Pop up an editor to create a new (text/script) file in the folder.</summary>
+    NewFile
 }
 
 /// <summary>How the launched process window is shown.</summary>
@@ -81,6 +83,9 @@ public class FunctionConfig : ObservableObject
     private bool _confirmBeforeRun;
     private WindowMode _windowMode = WindowMode.Normal;
     private string _envVars = "";
+    private string _newFileName = "";
+    private string _fileTemplate = "";
+    private bool _useLf;
 
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string Label { get => _label; set => SetField(ref _label, value); }
@@ -133,6 +138,16 @@ public class FunctionConfig : ObservableObject
 
     /// <summary>Extra environment variables, one KEY=VALUE per line. Supports placeholders.</summary>
     public string EnvVars { get => _envVars; set => SetField(ref _envVars, value); }
+
+    // --- NewFile ---
+    /// <summary>Default file name (with extension) pre-filled in the New File dialog. Supports placeholders.</summary>
+    public string NewFileName { get => _newFileName; set => SetField(ref _newFileName, value); }
+
+    /// <summary>Default content pre-filled in the New File editor. Supports placeholders.</summary>
+    public string FileTemplate { get => _fileTemplate; set => SetField(ref _fileTemplate, value); }
+
+    /// <summary>Save new files with LF line endings (useful for shell scripts).</summary>
+    public bool UseLf { get => _useLf; set => SetField(ref _useLf, value); }
 
     /// <summary>Convenience flag for binding visibility in the editor.</summary>
     [JsonIgnore]
