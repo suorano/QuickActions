@@ -34,13 +34,13 @@ The folder‑in‑a‑terminal case is just one scenario — any "open program X
 
 ## Screenshots
 
-> 📸 _To add: `docs/screenshot-config.png` (the editor) and `docs/screenshot-menu.png` (the right‑click cascade), then uncomment the table below._
+**Config GUI** — groups/actions tree on the left, a per‑field editor with one‑click help on the right:
 
-<!--
-| Config GUI | Right‑click menu |
-|---|---|
-| ![config](docs/screenshot-config.png) | ![menu](docs/screenshot-menu.png) |
--->
+![Config GUI](docs/screenshot-config.png)
+
+**Right‑click cascade** (Win11 → *Show more options*) — grouped actions with custom icons:
+
+![Right-click menu](docs/screenshot-menu.png)
 
 
 ## The MSYS2 / MinGW differentiator
