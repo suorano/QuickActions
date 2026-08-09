@@ -11,17 +11,49 @@
     <RootNamespace>QuickActions</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>1.1.0</Version>
+    <Version>1.2.1</Version>
     <Product>快捷操作 (QuickActions)</Product>
     <!-- WPF uses the manifest DPI settings; WinForms' WFAC010 nag doesn't apply. -->
     <NoWarn>$(NoWarn);WFAC010</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The shell extension is a separate COM project under this directory. -->
+    <Compile Remove="ShellExtension\**\*.cs" />
+    <EmbeddedResource Remove="ShellExtension\**\*" />
+    <None Remove="ShellExtension\**\*" />
+
     <Resource Include="app.ico" />
+    <Content Include="docs\icon.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
     <!-- We use WinForms only for FolderBrowserDialog (fully qualified); drop the
          implicit global using so WPF's System.Windows types stay unambiguous. -->
     <Using Remove="System.Windows.Forms" />
+    <ProjectReference Include="ShellExtension\QuickActions.ShellExtension.csproj"
+                      ReferenceOutputAssembly="false"
+                      Private="false"
+                      GlobalPropertiesToRemove="PublishSingleFile;IncludeNativeLibrariesForSelfExtract" />
   </ItemGroup>
+
+  <!-- Keep the COM host and its managed payload together in build/publish output. -->
+  <Target Name="CopyShellExtensionToBuildOutput" AfterTargets="Build">
+    <ItemGroup>
+      <_ShellExtensionFiles Include="$(MSBuildProjectDirectory)\ShellExtension\bin\$(Configuration)\net7.0-windows\win-x64\QuickActions.ShellExtension.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_ShellExtensionFiles)"
+          DestinationFolder="$(OutDir)ShellExtension"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="CopyShellExtensionToPublishOutput" AfterTargets="Publish">
+    <ItemGroup>
+      <_ShellExtensionPublishFiles Include="$(MSBuildProjectDirectory)\ShellExtension\bin\$(Configuration)\net7.0-windows\win-x64\QuickActions.ShellExtension.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_ShellExtensionPublishFiles)"
+          DestinationFolder="$(PublishDir)ShellExtension"
+          SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>

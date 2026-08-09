@@ -32,6 +32,8 @@ public partial class MainWindow : Window
         DataContext = _config;
         Tree.ItemsSource = _config.Groups;
         ConfigPathText.Text = "配置文件：" + ConfigStore.ConfigPath;
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
+            BtnApply.Content = "✓ 应用到 Win11 一级右键菜单";
         ShowEmptyEditor();
         UpdateInstallStatus();
     }
@@ -253,9 +255,15 @@ public partial class MainWindow : Window
         {
             ConfigStore.Save(_config);
             var exe = Environment.ProcessPath ?? "QuickActions.exe";
-            RegistryInstaller.Apply(_config, exe);
+            var result = RegistryInstaller.Apply(_config, exe);
             UpdateInstallStatus();
-            Flash("已应用到右键菜单");
+            if (result.Mode == ContextMenuInstallMode.Windows11Native)
+                Flash("已应用到 Windows 11 一级右键菜单");
+            else
+                Flash("已应用兼容右键菜单");
+
+            if (!string.IsNullOrWhiteSpace(result.Warning))
+                MessageBox.Show(result.Warning, "快捷操作", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (Exception ex)
         {

@@ -2,6 +2,7 @@
 bin/
 obj/
 publish/
+artifacts/
 
 # Runtime / user config — lives next to the exe, not part of source
 config.json

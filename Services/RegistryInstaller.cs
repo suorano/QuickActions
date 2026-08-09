@@ -32,14 +32,43 @@ public static class RegistryInstaller
         @"Drive\shell"                 // right-click a drive root
     };
 
-    public static void Apply(AppConfig config, string exePath)
+    private static readonly string[] DriveAnchor = { @"Drive\shell" };
+
+    public static ContextMenuInstallResult Apply(AppConfig config, string exePath)
     {
-        Remove(); // clean slate first
+        RemoveLegacy(); // clean slate first
+
+        if (ModernContextMenuInstaller.IsSupported)
+        {
+            try
+            {
+                ModernContextMenuInstaller.Apply(exePath);
+
+                // The package schema covers folders and folder backgrounds. Keep a
+                // legacy fallback only for drive roots, which that schema excludes.
+                InstallLegacy(config, exePath, DriveAnchor);
+                return new ContextMenuInstallResult(ContextMenuInstallMode.Windows11Native);
+            }
+            catch (Exception ex)
+            {
+                InstallLegacy(config, exePath, Anchors);
+                return new ContextMenuInstallResult(
+                    ContextMenuInstallMode.Legacy,
+                    "未能启用 Windows 11 一级菜单，已改用“显示更多选项”中的兼容菜单。\n\n" + ex.Message);
+            }
+        }
+
+        InstallLegacy(config, exePath, Anchors);
+        return new ContextMenuInstallResult(ContextMenuInstallMode.Legacy);
+    }
+
+    private static void InstallLegacy(AppConfig config, string exePath, IReadOnlyList<string> anchors)
+    {
 
         using var classes = Registry.CurrentUser.CreateSubKey(ClassesRoot);
 
         // 1. Top-level verb under each anchor, all pointing at the same cascade.
-        foreach (var anchor in Anchors)
+        foreach (var anchor in anchors)
         {
             using var verb = classes.CreateSubKey($@"{anchor}\{VerbKeyName}");
             verb.SetValue("MUIVerb", config.RootLabel);
@@ -87,6 +116,17 @@ public static class RegistryInstaller
 
     public static void Remove()
     {
+        Exception? modernError = null;
+        try { ModernContextMenuInstaller.Remove(); }
+        catch (Exception ex) { modernError = ex; }
+
+        RemoveLegacy();
+        if (modernError is not null)
+            throw new InvalidOperationException("原生菜单移除失败：" + modernError.Message, modernError);
+    }
+
+    private static void RemoveLegacy()
+    {
         using var classes = Registry.CurrentUser.OpenSubKey(ClassesRoot, writable: true);
         if (classes == null) return;
 
@@ -102,6 +142,7 @@ public static class RegistryInstaller
 
     public static bool IsInstalled()
     {
+        if (ModernContextMenuInstaller.IsInstalled()) return true;
         using var classes = Registry.CurrentUser.OpenSubKey(ClassesRoot);
         using var verb = classes?.OpenSubKey($@"Directory\shell\{VerbKeyName}");
         return verb != null;
@@ -113,3 +154,11 @@ public static class RegistryInstaller
         catch { /* ignore */ }
     }
 }
+
+public enum ContextMenuInstallMode
+{
+    Legacy,
+    Windows11Native
+}
+
+public sealed record ContextMenuInstallResult(ContextMenuInstallMode Mode, string? Warning = null);
