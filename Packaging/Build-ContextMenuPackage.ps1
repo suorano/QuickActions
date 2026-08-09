@@ -34,6 +34,7 @@ if (-not (Test-Path -LiteralPath $makeAppx)) {
 
 $temporaryDirectory = Join-Path ([IO.Path]::GetTempPath()) ("QuickActions.Package." + [Guid]::NewGuid().ToString("N"))
 $packagePath = Join-Path $resolvedOutput "QuickActions.ContextMenu.msix"
+$publicCertificatePath = Join-Path $resolvedOutput "QuickActions.Local.cer"
 
 try {
     New-Item -ItemType Directory -Path $temporaryDirectory | Out-Null
@@ -51,6 +52,9 @@ try {
 
     if ([string]::IsNullOrWhiteSpace($CertificatePath) -and
         [string]::IsNullOrWhiteSpace($CertificateThumbprint)) {
+        if (Test-Path -LiteralPath $publicCertificatePath) {
+            Remove-Item -LiteralPath $publicCertificatePath -Force
+        }
         Write-Warning "The package is unsigned. It validates the manifest, but Windows will not install it."
         Write-Warning "For release, provide a trusted signing certificate whose Subject is CN=QuickActions."
     }
@@ -68,7 +72,18 @@ try {
         if ($LASTEXITCODE -ne 0) {
             throw "Failed to sign the MSIX package (exit code $LASTEXITCODE)."
         }
+
+        $signature = Get-AuthenticodeSignature -LiteralPath $packagePath
+        if ($null -eq $signature.SignerCertificate) {
+            throw "The signed MSIX package did not expose its public signing certificate."
+        }
+        Export-Certificate `
+            -Cert $signature.SignerCertificate `
+            -FilePath $publicCertificatePath `
+            -Force | Out-Null
+
         Write-Host "Built and signed: $packagePath"
+        Write-Host "Exported public certificate: $publicCertificatePath"
     }
 }
 finally {

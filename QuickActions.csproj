@@ -11,7 +11,7 @@
     <RootNamespace>QuickActions</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>1.2.1</Version>
+    <Version>1.2.2</Version>
     <Product>快捷操作 (QuickActions)</Product>
     <!-- WPF uses the manifest DPI settings; WinForms' WFAC010 nag doesn't apply. -->
     <NoWarn>$(NoWarn);WFAC010</NoWarn>
@@ -26,6 +26,14 @@
     <Resource Include="app.ico" />
     <Content Include="docs\icon.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="Packaging\Portable\Install-QuickActions.ps1">
+      <TargetPath>Install-QuickActions.ps1</TargetPath>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="Packaging\Portable\首次使用-安装一级菜单.cmd">
+      <TargetPath>首次使用-安装一级菜单.cmd</TargetPath>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>
     <!-- We use WinForms only for FolderBrowserDialog (fully qualified); drop the

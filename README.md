@@ -80,6 +80,18 @@ This one-time helper creates an end-entity code-signing certificate, adds only i
 
 If `config.json` does not exist on a fresh build, registration still succeeds and the menu remains hidden until `QuickActions.exe` saves the first configuration.
 
+### Portable use on another PC
+
+After a signed publish, the complete `publish` directory also contains `首次使用-安装一级菜单.cmd`, its PowerShell helper, and the matching **public-only** `QuickActions.Local.cer`. Copy the whole directory to another Windows 11 x64 PC and double-click:
+
+```text
+首次使用-安装一级菜单.cmd
+```
+
+Accept the one UAC prompt. The helper checks or installs the required .NET Desktop Runtime through WinGet, imports the public certificate into **Local Machine → Trusted People**, registers the already-signed sparse package against the current portable directory, removes obsolete compatibility entries, refreshes Explorer, and verifies that an existing `config.json` was not changed. The target PC does not need Visual Studio, a .NET SDK, or a Windows SDK.
+
+Keep all published files together. Because the sparse package points to the current folder, rerun `首次使用-安装一级菜单.cmd` after moving the portable directory. Never distribute a `.pfx` file or any private key; only the exported `.cer` belongs in the portable package.
+
 For redistribution, sign with a production certificate and keep the PFX private. Its subject must match the manifest publisher (`CN=QuickActions`), or update both `Packaging/AppxManifest.xml` and `app.manifest` to the real publisher.
 
 Local-machine trust requires administrator approval. Do not place the development certificate in **Trusted Root Certification Authorities**. A production CA-issued certificate does not need this development trust step.
@@ -163,6 +175,8 @@ Honest take — this isn't the first context‑menu editor:
 **MSYS2/MinGW 专门处理**：`mingw64.exe` 不吃内联 `-c`、`msys2_shell.cmd` 又会解析坏带引号/分号的命令；本工具把命令写进临时 `.sh` 再交给 `mingw64.exe`，并设好工作目录与 `CHERE_INVOKING`/`MSYSTEM`，自动停在右击的文件夹，命令里直接写 `make clean; make` 即可。
 
 **使用**：使用带签名 `QuickActions.ContextMenu.msix` 的完整发布目录，打开 `QuickActions.exe` 配置 → 保存 → 应用到右键菜单。Windows 11 会直接显示在一级右键菜单；由于系统的 `IExplorerCommand` 不允许子命令再次拥有子菜单，分组在原生菜单中显示为灰色标题和分隔线，而不是第三级箭头菜单。Windows 10 使用经典级联菜单。原生包缺失或注册失败时，程序会说明原因并回退到「显示更多选项」里的兼容菜单。
+
+**其他电脑绿色使用**：复制完整的 `publish` 文件夹，双击 `首次使用-安装一级菜单.cmd` 并确认一次管理员授权。脚本会检查或自动安装桌面运行库、信任随包附带的公开证书、注册当前目录的一级菜单并保护已有 `config.json`。目标电脑不需要 Visual Studio 或 Windows SDK；移动绿色目录后重新运行一次脚本即可。分发目录只能包含公开 `.cer`，不能包含 `.pfx` 或私钥。
 
 ## License
 
